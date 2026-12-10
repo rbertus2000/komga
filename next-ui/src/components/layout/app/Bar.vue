@@ -62,7 +62,7 @@
 
     <template #append>
       <div class="d-flex align-center ga-2 pe-2">
-        <TaskIndicator />
+        <TaskIndicator v-if="isAdmin" />
         <UserMenu />
       </div>
     </template>
@@ -75,12 +75,14 @@ import { useAnnouncements } from '@/colada/announcements'
 import { useIntl } from 'vue-intl'
 import { useDisplay } from 'vuetify'
 import { useRouteQuery } from '@vueuse/router'
+import { useCurrentUser } from '@/colada/users'
 
 const intl = useIntl()
 const display = useDisplay()
 
 const appStore = useAppStore()
 const { unreadCount } = useAnnouncements()
+const { isAdmin } = useCurrentUser()
 
 const router = useRouter()
 // keeps the field in sync with the search page

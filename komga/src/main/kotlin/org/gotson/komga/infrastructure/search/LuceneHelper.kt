@@ -127,14 +127,14 @@ class LuceneHelper(
     logger.info { "Lucene index version: ${getIndexVersion()}" }
   }
 
-  fun getIndexVersion(): Int {
-    val searcher = searcherManager.acquire()
-    val topDocs = searcher.search(TermQuery(Term("type", "index_version")), 1)
-    return topDocs.scoreDocs
-      .map { searcher.storedFields().document(it.doc)["index_version"] }
-      .firstOrNull()
-      ?.toIntOrNull() ?: 1
-  }
+  fun getIndexVersion(): Int =
+    searcherManager.useSearcher { searcher ->
+      val topDocs = searcher.search(TermQuery(Term("type", "index_version")), 1)
+      topDocs.scoreDocs
+        .map { searcher.storedFields().document(it.doc)["index_version"] }
+        .firstOrNull()
+        ?.toIntOrNull() ?: 1
+    }
 
   fun searchEntitiesIds(
     searchTerm: String?,
@@ -162,9 +162,10 @@ class LuceneHelper(
               .add(typeQuery, BooleanClause.Occur.MUST)
               .build()
 
-          val searcher = searcherManager.acquire()
-          val topDocs = searcher.search(booleanQuery, MAX_RESULTS)
-          topDocs.scoreDocs.mapNotNull { searcher.storedId(it.doc, entity) }
+          searcherManager.useSearcher { searcher ->
+            val topDocs = searcher.search(booleanQuery, MAX_RESULTS)
+            topDocs.scoreDocs.mapNotNull { searcher.storedId(it.doc, entity) }
+          }
         }
       } catch (_: ParseException) {
         emptyList()
